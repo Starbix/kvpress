@@ -24,7 +24,7 @@ from benchmarks.zero_scrolls.calculate_metrics import (
     calculate_metrics as zero_scrolls_scorer,
 )
 
-sys.path.insert(0, "/Users/cedriclaubacher/ETH/MT/kvpress")
+sys.path.insert(0, "../../kvpress")
 
 from kvpress import (
     AdaKVPress,
