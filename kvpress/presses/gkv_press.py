@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
+import logging
 import math
 from dataclasses import dataclass, field
 
@@ -14,6 +15,8 @@ from kvpress.presses.scorer_press import ScorerPress
 from kvpress.utils import get_prerope_query_states
 
 DEBUG = False
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -152,6 +155,7 @@ class GKVPress(ScorerPress):
             diagonal=k_len - window_size + 1,
         )
         attn_weights = attn_weights + causal_mask
+        attn_weights = attn_weights - attn_weights.max(dim=-1, keepdim=True).values
         attn_weights = nn.functional.softmax(
             attn_weights, dim=-1, dtype=torch.float32
         ).to(query_states.dtype)
@@ -213,15 +217,13 @@ class GKVPress(ScorerPress):
         # Average over the window-query dimension → (bsz, num_heads, k_len - window_size)
         scores = attn_weights.mean(dim=-2)
 
-        # Max-pool over GQA query-head groups → (bsz, num_kv_heads, k_len - window_size)
-        # Reference uses max pooling (compute_attention_scores, pooling="max" default).
         scores = scores.view(
             bsz,
             num_key_value_heads,
             num_key_value_groups,
             k_len - self.window_size,
         )
-        scores = scores.max(dim=2).values
+        scores = scores.max(2).values
 
         # ----------------------------------------------------------------
         # Step 2 – redundancy suppression (optional)
@@ -267,8 +269,6 @@ class GKVPress(ScorerPress):
         """
         Compress keys and values to at most ``budget`` pairs.
 
-        Falls back to ``compression_ratio`` logic when ``budget <= 0``.
-
         Alpha-blending is applied here (not in ``score()``) because it requires
         persistent state across calls.
         """
@@ -281,6 +281,13 @@ class GKVPress(ScorerPress):
         else:
             return keys, values
 
+        if n_kept < self.window_size:
+            logger.warning(
+                f"[GKVPress] layer={layer_idx}: n_kept={n_kept} < window_size={self.window_size}. "
+                f"The observation window cannot be fully retained at compression_ratio="
+                f"{self.compression_ratio:.4f}. Consider reducing compression_ratio or window_size."
+            )
+
         if n_kept >= k_len:
             return keys, values
 
@@ -289,7 +296,6 @@ class GKVPress(ScorerPress):
                 f"[GKVPress.compress] layer={layer_idx} k_len={k_len} compression_ratio={self.compression_ratio:.4f}"
             )
 
-        # scores shape: (bsz, num_kv_heads, k_len) — window already padded with max
         scores = self.score(module, hidden_states, keys, values, attentions, kwargs)
 
         # ----------------------------------------------------------------
@@ -301,7 +307,6 @@ class GKVPress(ScorerPress):
         # Normalise prefix scores to [0, 1] first (required by reference).
         # Then blend: final = max(cache * alpha, current)
         # ----------------------------------------------------------------
-        k_len = keys.shape[2]
         prefix_len = k_len - self.window_size
 
         prefix_scores = scores[..., :prefix_len]
