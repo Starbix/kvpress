@@ -127,6 +127,9 @@ PRESS_REGISTRY = {
     "adakv_compactor": AdaKVPress(CompactorPress()),
     "no_press": None,
     "decoding_knorm": DecodingPress(base_press=KnormPress()),
+    "decoding_gkv": DecodingPress(
+        base_press=GKVPress(window_size=16, alpha=0.8, mix_lambda=1.0)
+    ),
     "decoding_streaming_llm": DecodingPress(base_press=StreamingLLMPress()),
     "decoding_tova": DecodingPress(base_press=TOVAPress()),
     "decoding_qfilter": DecodingPress(base_press=QFilterPress()),

@@ -3,25 +3,30 @@
 
 output_dir: "./results"
 
-model: "Qwen/Qwen3-4B"
+model: "Qwen/Qwen3.5-4B"
 dataset: "ruler"                                  # see DATASET_REGISTRY in evaluate_registry.py
 data_dir: "4096"                                  # Subdirectory of the dataset (if applicable) else leave "null"
 
-press_name: "gkv"                               # see PRESS_REGISTRY in evaluate_registry.py
+press_name: "decoding_gkv"                               # see PRESS_REGISTRY in evaluate_registry.py
 compression_ratio: 0.0                            # Compression ratio for the press (0.0 to 1.0)
 key_channel_compression_ratio: null               # For ThinKPress and ComposedPress (0.0 to 1.0)
 threshold: null                                   # For DMSPress
 
-fraction: 0.01                                     # Fraction of dataset to evaluate (0.0 to 1.0), for quick testing
+# DecodingPress parameters
+compression_interval: 128                         # Compress every N decoding steps
+target_size: 512                                 # Keep exactly this many KV-cache tokens after each compression
+hidden_states_buffer_size: 256                    # Hidden states buffer size for scoring
+
+fraction: 0.01                                    # Fraction of dataset to evaluate (0.0 to 1.0), for quick testing
 max_new_tokens: null                              # Maximum new tokens to generate (null = use dataset default)
 max_context_length: null                          # Maximum context length (null = use model maximum)
 query_aware: false                                # Whether to include question in context for query-aware compression
-needle_depth: null                                # Depth (int or list of ints) percentage of the needle in the haystack (0 to 100), only for needle_in_haystack dataset
+needle_depth: null                                # Depth percentage of the needle in the haystack (only for needle_in_haystack)
 
 device: "cuda:0"  # Device to use (null = auto-detect, "cuda:0", "cpu", etc.)
 fp8: false    # Whether to use FP8 quantization (FineGrainedFP8Config() from transformers)
 
 # You can add any model kwargs here.
 model_kwargs:
-  attn_implementation: "flash_attention_2"  # Attention implementation to use (e.g., "flash_attention_2", "triton", etc.)
+  attn_implementation: "flash_attention_2"        # Attention implementation to use
   dtype: "auto"
