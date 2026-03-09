@@ -19,6 +19,7 @@ from benchmarks.math500.calculate_metrics import calculate_metrics as math500_sc
 from benchmarks.needle_in_haystack.calculate_metrics import (
     calculate_metrics as needle_in_haystack_scorer,
 )
+from benchmarks.oneruler.calculate_metrics import calculate_metrics as oneruler_scorer
 from benchmarks.ruler.calculate_metrics import calculate_metrics as ruler_scorer
 from benchmarks.zero_scrolls.calculate_metrics import (
     calculate_metrics as zero_scrolls_scorer,
@@ -61,6 +62,7 @@ from kvpress import (
 DATASET_REGISTRY = {
     "loogle": "simonjegou/loogle",
     "ruler": "simonjegou/ruler",
+    "oneruler": "starbix/oneruler",
     "zero_scrolls": "simonjegou/zero_scrolls",
     "infinitebench": "MaxJeblick/InfiniteBench",
     "longbench": "Xnhyacinth/LongBench",
@@ -75,6 +77,7 @@ DATASET_REGISTRY = {
 SCORER_REGISTRY = {
     "loogle": loogle_scorer,
     "ruler": ruler_scorer,
+    "oneruler": oneruler_scorer,
     "zero_scrolls": zero_scrolls_scorer,
     "infinitebench": infinite_bench_scorer,
     "longbench": longbench_scorer,
