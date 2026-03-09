@@ -323,7 +323,10 @@ class GKVPress(ScorerPress):
                     [cached, prefix_scores_norm[..., cached_len:]], dim=-1
                 )
             else:
-                old_score = cached
+                # cached_len >= prefix_len: the cache is from before a compression round
+                # that shrunk the KV cache. Truncate to the current prefix length so that
+                # old_score and prefix_scores_norm have matching shapes before torch.max.
+                old_score = cached[..., : prefix_scores_norm.shape[-1]]
             prefix_scores_norm = torch.max(old_score * self.alpha, prefix_scores_norm)
 
         # Rebuild full scores tensor with blended prefix + max-padded window

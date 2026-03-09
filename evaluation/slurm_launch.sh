@@ -46,7 +46,7 @@ ENVIRONMENT="default"          # passed to srun --environment inside the job
 NODES=1
 GPUS_PER_NODE=4                # GH200 nodes have 4 GPUs
 NTASKS_PER_NODE=1
-CPUS_PER_TASK=32               # adjust to cluster norms
+CPUS_PER_TASK=8               # adjust to cluster norms
 MEM="256G"                     # adjust to cluster norms
 TIME="04:00:00"
 
@@ -85,7 +85,7 @@ BENCHMARKS=(
   "oneruler:fr_4096"
 
   # --- LongBench v2 ---
-  "longbench-v2:null"
+  "longbench-v2:0shot"
 
   # --- AIME 2025 ---
   "aime25:null"
@@ -119,7 +119,7 @@ write_job_script() {
   local worker_path="${JOB_SCRIPTS_DIR}/${job_name}_worker.sh"
 
   # Optional flags
-  local data_dir_flag=""
+  local data_dir_flag="--data_dir \"\""
   [[ "${data_dir}" != "null" ]] && data_dir_flag="--data_dir ${data_dir}"
 
   local query_aware_flag=""

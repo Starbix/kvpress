@@ -3,7 +3,7 @@
 
 output_dir: "./results"
 
-model: "Qwen/Qwen3-4B"
+model: "Qwen/Qwen3-4B-Thinking-2507"
 dataset: "aime25"                                  # see DATASET_REGISTRY in evaluate_registry.py
 data_dir: null                                    # Subdirectory of the dataset (if applicable) else leave null
 
@@ -23,10 +23,10 @@ max_context_length: null                          # Maximum context length (null
 query_aware: true                                # Whether to include question in context for query-aware compression
 needle_depth: null                                # Depth percentage of the needle in the haystack (only for needle_in_haystack)
 
-device: "mps"  # Device to use (null = auto-detect, "cuda:0", "cpu", etc.)
+device: "cuda:0"  # Device to use (null = auto-detect, "cuda:0", "cpu", etc.)
 fp8: false    # Whether to use FP8 quantization (FineGrainedFP8Config() from transformers)
 
 # You can add any model kwargs here.
 model_kwargs:
-  attn_implementation: "sdpa"        # Attention implementation to use
+  attn_implementation: null        # Attention implementation to use
   dtype: "auto"

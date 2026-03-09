@@ -348,8 +348,12 @@ class EvaluationRunner:
         data_dir = str(self.config.data_dir) if self.config.data_dir else None
         fraction = self.config.fraction
 
-        logger.info(f"Loading dataset: {DATASET_REGISTRY[dataset_name]} (data_dir: {data_dir})")
-        df = load_dataset(DATASET_REGISTRY[dataset_name], data_dir=data_dir, split="test").to_pandas()
+        logger.info(
+            f"Loading dataset: {DATASET_REGISTRY[dataset_name]} (data_dir: {data_dir})"
+        )
+        df = load_dataset(
+            DATASET_REGISTRY[dataset_name], data_dir=data_dir, split="test"
+        ).to_pandas()
 
         if fraction < 1.0:
             original_len = len(df)
